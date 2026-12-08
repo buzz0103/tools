@@ -170,14 +170,12 @@ function drawPhoto(ctx, img, scale) {
 }
 
 // 플레이 아이콘 레이어
-// textRight: 타이틀 오른쪽 끝 — 가운데 아이콘이 글자를 덮으면 그만큼 오른쪽으로 비킨다
-function drawPlay(ctx, scale, position, textRight) {
+function drawPlay(ctx, scale, position) {
     if (position === 'none') {
         return;
     }
     const radius = (position === 'center' ? 66 : 44) * scale;
-    const centerX = Math.max((BASE_WIDTH * scale) / 2, textRight + 40 * scale + radius);
-    const cx = position === 'center' ? centerX : BASE_WIDTH * scale - radius - 40 * scale;
+    const cx = position === 'center' ? (BASE_WIDTH * scale) / 2 : BASE_WIDTH * scale - radius - 40 * scale;
     const cy = position === 'center' ? (BASE_HEIGHT * scale) / 2 : BASE_HEIGHT * scale - radius - 40 * scale;
 
     ctx.save();
@@ -233,7 +231,6 @@ function renderThumbnail(canvas) {
     const padX = s(80);
     // 글자 영역: 사진이 있으면 왼쪽 60%까지 (사진 가장자리와 살짝 겹쳐도 글자가 위)
     const textWidth = state.photo ? s(BASE_WIDTH * 0.6) - padX : canvas.width - padX * 2;
-    let textRight = padX;
     ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'left';
 
@@ -272,7 +269,6 @@ function renderThumbnail(canvas) {
     title.lines.forEach((line) => {
         y += titleLineHeight;
         ctx.fillText(line, padX, y - titleLineHeight * 0.2);
-        textRight = Math.max(textRight, padX + ctx.measureText(line).width);
     });
 
     // 소제목
@@ -282,7 +278,6 @@ function renderThumbnail(canvas) {
         y += subtitleGap + subtitleHeight;
         const subtitleText = truncateLine(ctx, state.subtitle, textWidth);
         ctx.fillText(subtitleText, padX, y - subtitleHeight * 0.22);
-        textRight = Math.max(textRight, padX + ctx.measureText(subtitleText).width);
         ctx.globalAlpha = 1;
     }
 
@@ -294,7 +289,7 @@ function renderThumbnail(canvas) {
         ctx.fillText(truncateLine(ctx, state.teacher, textWidth), padX, baseY);
     }
 
-    drawPlay(ctx, scale, state.play, textRight);
+    drawPlay(ctx, scale, state.play);
 }
 
 function loadImageFile(file) {

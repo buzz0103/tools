@@ -10,7 +10,6 @@ const TITLE_MAX_LINES = 3;
 // 그림 파일 (한 장짜리 HTML로 묶을 때는 data URI로 바뀐다)
 const IMAGES = {
     rock: 'resource/images/exam/exam-bg-rock.jpg',
-    rock2: 'resource/images/exam/exam-bg-rock2.jpg',
     mask: 'resource/images/exam/exam-bg-mask.svg',
     boltFront: 'resource/images/exam/bolt-front.svg',
     boltBurn: 'resource/images/exam/bolt-burn.svg',
@@ -30,13 +29,13 @@ const BADGES = {
 };
 
 // 타입 × 모드 = 4가지
-// grad: 141.3도 배경 그라데이션 / rock: 바위 질감 섞는 방식(없으면 생략) / rock2: 바위 파편 그림 한 겹 더 / haze: 하늘색 막 60%
+// grad: 141.3도 배경 그라데이션 / rock: 바위 질감 섞는 방식(없으면 생략) / haze: 하늘색 막 60%
 // layers: 배경 그림 [그림, x, y, w, h, 불투명도] / fade: 아래쪽 그라데이션 [시작, 끝, 겹치는 횟수]
 // meta: '브랜드 | 강사명' 글자색 / accent: 타이틀 첫 줄 색 / rest: 타이틀 나머지 줄(한 줄이면 그 줄) 색
 const PRESETS = {
     'review-light': { grad: ['#FFE2E2', '#FFFFFF'], rock: '', haze: false, layers: [['orbitLight', -121, -22, 1522, 765, 0.3], ['layerLight', -782, -355, 2844, 1430, 1]], fade: ['rgba(255, 191, 194, 0)', '#FFBFC2', 4], meta: '#141414', accent: '#A22829', rest: '#141414' },
     'review-dark': { grad: ['#1B2648', '#092430'], rock: 'hard-light', haze: false, layers: [['orbitDark', -121, -22, 1522, 765, 1]], fade: ['rgba(113, 3, 4, 0)', '#710304', 1], meta: '#FFFFFF', accent: '#FFE962', rest: '#FFFFFF' },
-    'exam-light': { grad: ['#C0DCFF', '#FFFFFF'], rock: 'source-over', rock2: true, haze: true, layers: [], fade: ['rgba(166, 204, 255, 0)', '#A6CCFF', 4], meta: '#141414', accent: '#042BAB', rest: '#141414' },
+    'exam-light': { grad: ['#C0DCFF', '#FFFFFF'], rock: 'source-over', haze: true, layers: [], fade: ['rgba(166, 204, 255, 0)', '#A6CCFF', 4], meta: '#141414', accent: '#042BAB', rest: '#141414' },
     'exam-dark': { grad: ['#1B2648', '#092430'], rock: 'hard-light', haze: false, layers: [], fade: ['rgba(0, 49, 114, 0)', '#003172', 1], meta: '#FFFFFF', accent: '#FFE962', rest: '#FFFFFF' }
 };
 
@@ -176,7 +175,8 @@ function createMaskedLayer(canvas, scale, drawLayer) {
 function drawBackground(canvas, ctx, scale, preset) {
     ctx.fillStyle = createCssGradient(ctx, 141.3052, preset.grad[0], preset.grad[1], 0.29373, 1.0453);
     ctx.fillRect(0, 0, BASE_WIDTH, BASE_HEIGHT);
-    if (!assets.mask) {
+    // 그림이 아직 다 안 불러와졌으면 그라데이션만 그리고, 다 불러온 뒤 다시 그린다
+    if (Object.keys(assets).length < Object.keys(IMAGES).length) {
         return;
     }
     if (preset.rock) {
@@ -185,13 +185,6 @@ function drawBackground(canvas, ctx, scale, preset) {
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.globalCompositeOperation = preset.rock;
         ctx.drawImage(rock, 0, 0);
-        ctx.restore();
-    }
-    if (preset.rock2) {
-        // 원본 3840×2160을 1:1로 두고 캔버스에 보이는 1280×720만 잘라 둔 파일
-        ctx.save();
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.drawImage(createMaskedLayer(canvas, scale, (lctx) => lctx.drawImage(assets.rock2, 0, 0, BASE_WIDTH, BASE_HEIGHT)), 0, 0);
         ctx.restore();
     }
     if (preset.haze) {
@@ -343,9 +336,9 @@ function drawBadge(ctx, badge) {
         ctx.drawImage(assets.boltLight, boltX + 1.08, boltY + 12.5, 81.887, 124.757);
     }
     if (badge.icon === 'rocket' && assets.rocket) {
-        // 로켓: 124×183 영역 가운데에 84×167 묶음을 15도 기울여 둔다 (불꽃이 아래, 로켓이 위)
-        ctx.translate(left + 181.77 + 124.464 / 2, top - 34.97 + 183.437 / 2);
-        ctx.rotate(15 * Math.PI / 180);
+        // 로켓: 156×187 영역 가운데에 84×167 묶음을 30도 기울여 둔다 (불꽃이 아래, 로켓이 위)
+        ctx.translate(left + 165.78 + 156.446 / 2, top - 36.74 + 186.973 / 2);
+        ctx.rotate(30 * Math.PI / 180);
         ctx.translate(-42, -83.7);
         ctx.drawImage(assets.rocketFlame, 25.8 - 4.8, 119.4 - 4.8, 43.2, 57.6);
         ctx.beginPath();

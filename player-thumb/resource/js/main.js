@@ -10,6 +10,7 @@ const TITLE_MAX_LINES = 3;
 // 그림 파일 (한 장짜리 HTML로 묶을 때는 data URI로 바뀐다)
 const IMAGES = {
     rock: 'resource/images/exam/exam-bg-rock.jpg',
+    rock2: 'resource/images/exam/exam-bg-rock2.jpg',
     mask: 'resource/images/exam/exam-bg-mask.svg',
     boltFront: 'resource/images/exam/bolt-front.svg',
     boltBurn: 'resource/images/exam/bolt-burn.svg',
@@ -29,14 +30,14 @@ const BADGES = {
 };
 
 // 타입 × 모드 = 4가지
-// grad: 141.3도 배경 그라데이션 / rock: 바위 질감 섞는 방식(없으면 생략) / haze: 하늘색 막 60%
+// grad: 141.3도 배경 그라데이션 / rock: 바위 질감 섞는 방식(없으면 생략) / rock2: 바위 파편 그림 한 겹 더 / haze: 하늘색 막 60%
 // layers: 배경 그림 [그림, x, y, w, h, 불투명도] / fade: 아래쪽 그라데이션 [시작, 끝, 겹치는 횟수]
-// meta: '브랜드 | 강사명' 글자색 / accent: 타이틀 첫 줄 색
+// meta: '브랜드 | 강사명' 글자색 / accent: 타이틀 첫 줄 색 / rest: 타이틀 나머지 줄(한 줄이면 그 줄) 색
 const PRESETS = {
-    'review-light': { grad: ['#FFE2E2', '#FFFFFF'], rock: '', haze: false, layers: [['orbitLight', -121, -22, 1522, 765, 0.3], ['layerLight', -782, -355, 2844, 1430, 1]], fade: ['rgba(255, 191, 194, 0)', '#FFBFC2', 4], meta: '#141414', accent: '#A22829' },
-    'review-dark': { grad: ['#1B2648', '#092430'], rock: 'hard-light', haze: false, layers: [['orbitDark', -121, -22, 1522, 765, 1]], fade: ['rgba(113, 3, 4, 0)', '#710304', 1], meta: '#FFFFFF', accent: '#FFE962' },
-    'exam-light': { grad: ['#C0DCFF', '#FFFFFF'], rock: 'source-over', haze: true, layers: [], fade: ['rgba(5, 15, 27, 0)', '#3D6EAD', 1], meta: '#141414', accent: '#FFE962' },
-    'exam-dark': { grad: ['#1B2648', '#092430'], rock: 'hard-light', haze: false, layers: [], fade: ['rgba(0, 49, 114, 0)', '#003172', 1], meta: '#FFFFFF', accent: '#FFE962' }
+    'review-light': { grad: ['#FFE2E2', '#FFFFFF'], rock: '', haze: false, layers: [['orbitLight', -121, -22, 1522, 765, 0.3], ['layerLight', -782, -355, 2844, 1430, 1]], fade: ['rgba(255, 191, 194, 0)', '#FFBFC2', 4], meta: '#141414', accent: '#A22829', rest: '#141414' },
+    'review-dark': { grad: ['#1B2648', '#092430'], rock: 'hard-light', haze: false, layers: [['orbitDark', -121, -22, 1522, 765, 1]], fade: ['rgba(113, 3, 4, 0)', '#710304', 1], meta: '#FFFFFF', accent: '#FFE962', rest: '#FFFFFF' },
+    'exam-light': { grad: ['#C0DCFF', '#FFFFFF'], rock: 'source-over', rock2: true, haze: true, layers: [], fade: ['rgba(166, 204, 255, 0)', '#A6CCFF', 4], meta: '#141414', accent: '#042BAB', rest: '#141414' },
+    'exam-dark': { grad: ['#1B2648', '#092430'], rock: 'hard-light', haze: false, layers: [], fade: ['rgba(0, 49, 114, 0)', '#003172', 1], meta: '#FFFFFF', accent: '#FFE962', rest: '#FFFFFF' }
 };
 
 const FORMATS = {
@@ -186,6 +187,13 @@ function drawBackground(canvas, ctx, scale, preset) {
         ctx.drawImage(rock, 0, 0);
         ctx.restore();
     }
+    if (preset.rock2) {
+        // 원본 3840×2160을 1:1로 두고 캔버스에 보이는 1280×720만 잘라 둔 파일
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(createMaskedLayer(canvas, scale, (lctx) => lctx.drawImage(assets.rock2, 0, 0, BASE_WIDTH, BASE_HEIGHT)), 0, 0);
+        ctx.restore();
+    }
     if (preset.haze) {
         const haze = createMaskedLayer(canvas, scale, (lctx) => {
             lctx.fillStyle = '#C0DCFF';
@@ -237,7 +245,7 @@ function renderThumbnail(canvas) {
     // 4. 상단 마크 (고정)
     drawBadge(ctx, BADGES[state.type]);
 
-    // 5. 타이틀: 마지막 줄 top 521, 줄 간격 137 / 첫 줄 강조색, 나머지 흰색 (한 줄이면 흰색)
+    // 5. 타이틀: 마지막 줄 top 521, 줄 간격 137 / 첫 줄 강조색, 나머지 줄 rest 색 (한 줄이면 rest 색)
     const lines = state.title.split('\n').map((line) => line.trim()).filter(Boolean).slice(0, TITLE_MAX_LINES);
     const maxWidth = BASE_WIDTH - 74 - 40;
     let size = 116;
@@ -257,7 +265,7 @@ function renderThumbnail(canvas) {
     // 타이틀 그림자는 쓰지 않는다 (Figma 시안의 12px 그림자는 뺌)
     lines.forEach((line, index) => {
         const top = lastTop - (lines.length - 1 - index) * lineGap;
-        ctx.fillStyle = index === 0 && lines.length > 1 ? preset.accent : '#FFFFFF';
+        ctx.fillStyle = index === 0 && lines.length > 1 ? preset.accent : preset.rest;
         ctx.fillText(line, 74, top + ascent);
     });
 

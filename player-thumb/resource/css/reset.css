@@ -1,0 +1,9 @@
+*, *::before, *::after {box-sizing: border-box;}
+html, body {margin: 0; padding: 0;}
+h1, h2, p {margin: 0;}
+img, canvas {display: block; max-width: 100%;}
+button, input, select, textarea {font: inherit; color: inherit;}
+button {cursor: pointer;}
+em {font-style: normal;}
+[hidden] {display: none;}
+:focus-visible {outline: 2px solid #1775F0; outline-offset: 2px;}

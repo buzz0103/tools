@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>플레이어 섬네일 제작기</title>
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+    <link rel="stylesheet" href="resource/css/font.css">
+    <link rel="stylesheet" href="resource/css/reset.css">
+    <link rel="stylesheet" href="resource/css/pc.css">
+    <link rel="stylesheet" href="resource/css/tablet.css">
+    <link rel="stylesheet" href="resource/css/mobile.css">
+</head>
+<body>
+    <a href="#main-content" class="skip-nav">본문 바로가기</a>
+
+    <header class="header">
+        <div class="header_title">
+            <a class="header_back" href="../">도구 모음</a>
+            <h1 class="header_name">플레이어 섬네일 제작기</h1>
+        </div>
+        <div class="header_actions">
+            <select class="select" data-size aria-label="섬네일 크기">
+                <option value="1280">1280 × 720</option>
+                <option value="1920">1920 × 1080</option>
+            </select>
+            <select class="select" data-format aria-label="파일 형식">
+                <option value="png">PNG</option>
+                <option value="jpg">JPG</option>
+                <option value="webp">WebP</option>
+            </select>
+            <button class="btn btn-primary" type="button" data-download>
+                <img src="resource/images/icons/icon-download.svg" alt="" width="18" height="18">
+                섬네일 받기
+            </button>
+        </div>
+    </header>
+
+    <main class="work" id="main-content">
+
+        <aside class="panel">
+            <p class="panel_label">입력</p>
+            <section class="group">
+                <h2 class="group_title"><span class="group_step">1</span>내용</h2>
+                <label class="field">
+                    <span class="field_label">브랜드</span>
+                    <input class="field_input" type="text" data-field="brand" value="브랜드명" maxlength="30">
+                </label>
+                <label class="field">
+                    <span class="field_label">타이틀 <em class="field_hint">1~3줄, 엔터로 줄바꿈</em></span>
+                    <textarea class="field_input field_input-area" data-field="title" rows="3" maxlength="80">강의 제목을 입력하세요
+두 줄까지 들어가요</textarea>
+                </label>
+                <label class="field">
+                    <span class="field_label">소제목 <em class="field_hint">비워 두면 빠져요</em></span>
+                    <input class="field_input" type="text" data-field="subtitle" value="소제목이 있으면 여기에 넣어요" maxlength="50">
+                </label>
+                <label class="field">
+                    <span class="field_label">강사명</span>
+                    <input class="field_input" type="text" data-field="teacher" value="강사명" maxlength="30">
+                </label>
+            </section>
+
+            <section class="group">
+                <h2 class="group_title"><span class="group_step">2</span>강사 사진</h2>
+                <label class="drop" data-drop>
+                    <input class="drop_input" type="file" accept="image/*" data-photo>
+                    <img class="drop_icon" src="resource/images/icons/icon-upload.svg" alt="" width="28" height="28">
+                    <span class="drop_text"><strong class="drop_strong">사진 올리기</strong>클릭 · 끌어다 놓기 · 붙여넣기<br>배경을 지운 PNG가 가장 자연스러워요</span>
+                </label>
+                <div class="photo" data-photo-info hidden>
+                    <span class="photo_name" data-photo-name></span>
+                    <button class="btn btn-small" type="button" data-photo-remove>빼기</button>
+                </div>
+            </section>
+
+            <section class="group">
+                <h2 class="group_title"><span class="group_step">3</span>플레이 아이콘</h2>
+                <div class="seg" role="group" aria-label="플레이 아이콘 위치">
+                    <button class="seg_btn" type="button" data-play="center" aria-pressed="false">가운데</button>
+                    <button class="seg_btn" type="button" data-play="corner" aria-pressed="false">오른쪽 아래</button>
+                    <button class="seg_btn" type="button" data-play="none" aria-pressed="true">없음</button>
+                </div>
+            </section>
+
+            <section class="group">
+                <h2 class="group_title"><span class="group_step">4</span>배경</h2>
+                <div class="swatch" role="group" aria-label="배경 색">
+                    <button class="swatch_btn swatch_btn-navy" type="button" data-theme="navy" aria-pressed="true" aria-label="남색"></button>
+                    <button class="swatch_btn swatch_btn-blue" type="button" data-theme="blue" aria-pressed="false" aria-label="파란색"></button>
+                    <button class="swatch_btn swatch_btn-black" type="button" data-theme="black" aria-pressed="false" aria-label="검은색"></button>
+                    <button class="swatch_btn swatch_btn-light" type="button" data-theme="light" aria-pressed="false" aria-label="밝은 회색"></button>
+                    <label class="swatch_custom">
+                        <input class="swatch_color" type="color" value="#2D1B69" data-custom-color aria-label="직접 고르기">
+                        직접
+                    </label>
+                </div>
+                <div class="grad">
+                    <label class="grad_switch">
+                        <input class="grad_check" type="checkbox" data-gradient>
+                        그라데이션
+                    </label>
+                    <label class="grad_end">
+                        끝 색
+                        <input class="swatch_color" type="color" value="#1775F0" data-gradient-color aria-label="그라데이션 끝 색" disabled>
+                    </label>
+                </div>
+                <div class="seg seg-two" role="group" aria-label="그라데이션 방향" data-gradient-dirs hidden>
+                    <button class="seg_btn" type="button" data-dir="diagonal" aria-pressed="true">대각선 ↘</button>
+                    <button class="seg_btn" type="button" data-dir="horizontal" aria-pressed="false">가로 →</button>
+                    <button class="seg_btn" type="button" data-dir="vertical" aria-pressed="false">세로 ↓</button>
+                </div>
+            </section>
+        </aside>
+
+        <section class="stage" aria-label="미리보기">
+            <canvas class="stage_canvas" data-canvas width="1280" height="720" aria-label="섬네일 미리보기"></canvas>
+            <p class="stage_note" data-note>Paperlogy 글꼴을 불러오는 중이에요.</p>
+        </section>
+    </main>
+
+    <p class="toast" data-toast role="status" aria-live="polite"></p>
+
+    <script src="resource/js/main.js"></script>
+</body>
+</html>

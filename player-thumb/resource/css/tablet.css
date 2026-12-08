@@ -1,0 +1,5 @@
+@media (min-width: 768px) and (max-width: 1023px) {
+    .work {grid-template-columns: 300px minmax(0, 1fr); gap: 12px; padding: 12px;}
+    .group {padding: 16px 20px 20px;}
+    .panel_label {padding: 20px 20px 8px;}
+}

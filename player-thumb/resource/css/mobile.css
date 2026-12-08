@@ -1,0 +1,13 @@
+@media (max-width: 767px) {
+    .header {position: sticky; top: 0; z-index: 10; flex-wrap: wrap; height: auto; min-height: 56px; padding: 8px 16px;}
+    .header_actions {width: 100%;}
+    .header_actions .select {flex: 1; min-width: 0;}
+    .btn-primary {flex: 1.4; padding: 0 12px;}
+    .work {display: flex; flex-direction: column-reverse; gap: 12px; height: auto; padding: 12px;}
+    .panel {overflow: visible; max-height: none; width: 100%;}
+    .stage {position: sticky; top: 100px; z-index: 5; width: 100%; padding: 8px; border-radius: 7px; background: #F5F5F5;}
+    .stage_canvas {max-height: none;}
+    .stage_note {display: none;}
+    .group {padding: 16px;}
+    .panel_label {padding: 16px 16px 8px;}
+}

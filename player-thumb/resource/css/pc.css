@@ -1,0 +1,89 @@
+/* 데스크톱 기본 (도구 화면은 LINE 기준: #1775F0) */
+body {min-height: 100vh; background: #F5F5F5; color: #000000; font-family: 'LINE Seed KR', 'Pretendard', system-ui, sans-serif; font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased;}
+
+.skip-nav {position: absolute; left: 0; top: -100%; z-index: 100; width: 100%; padding: 12px 0; background: #3182F6; color: #ffffff; text-align: center;}
+.skip-nav:focus {top: 0;}
+
+/* 헤더: 바탕화면 제작기와 같은 모양 */
+.header {display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 56px; padding: 0 16px 0 24px; background: #FFFFFF; border-bottom: 1px solid #EFEFEF;}
+.header_title {display: flex; align-items: center; gap: 12px; min-width: 0;}
+.header_back {flex: none; padding-right: 12px; border-right: 1px solid #DFDFDF; color: #777777; font-size: 14px; font-weight: 500; text-decoration: none;}
+.header_back::before {content: "‹ ";}
+.header_back:hover {opacity: 0.7;}
+.header_name {font-size: 18px; font-weight: 700; white-space: nowrap;}
+.header_actions {display: flex; align-items: center; gap: 8px;}
+
+/* 버튼·선택 */
+.select {height: 36px; padding: 0 32px 0 12px; border: 0; border-radius: 5px; background: #F5F5F5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23777777' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center; font-size: 14px; appearance: none; cursor: pointer;}
+.btn {display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 16px; border: 1px solid #DFDFDF; border-radius: 5px; background: #FFFFFF; font-size: 14px; font-weight: 600; white-space: nowrap;}
+.btn:hover {opacity: 0.7;}
+.btn:active {opacity: 0.5;}
+.btn:disabled {background: #E4E4E4; border-color: #E4E4E4; cursor: progress;}
+.btn-primary {height: 36px; padding: 0 16px; border-color: #1775F0; background: #1775F0; color: #FFFFFF; font-size: 14px;}
+.btn-small {height: 32px; padding: 0 12px; font-size: 13px;}
+
+/* 작업 영역: 왼쪽 입력 360px · 오른쪽 미리보기 */
+.work {display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 16px; align-items: start; height: calc(100vh - 56px); padding: 16px;}
+.panel {overflow-y: auto; max-height: 100%; padding: 0 0 16px; border-radius: 12px; background: #FFFFFF;}
+.panel_label {padding: 24px 24px 8px; color: #777777; font-size: 12px; font-weight: 600;}
+.group {display: flex; flex-direction: column; gap: 12px; padding: 16px 24px 24px; border-bottom: 1px solid #EFEFEF;}
+.group:last-child {border-bottom: 0;}
+.group_title {display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700;}
+.group_step {display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #E8F1FE; color: #1775F0; font-size: 11px; font-weight: 700;}
+.stage {display: flex; flex-direction: column; gap: 8px; min-width: 0;}
+.stage_canvas {width: 100%; height: auto; max-height: calc(100vh - 120px); object-fit: contain; border-radius: 7px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.06);}
+.stage_note {color: #777777; font-size: 12px; text-align: center;}
+
+.field {display: flex; flex-direction: column; gap: 4px;}
+.field_label {display: flex; align-items: baseline; gap: 6px; color: #000000; font-size: 13px; font-weight: 600;}
+.field_hint {color: #949494; font-size: 12px; font-weight: 400;}
+.field_input {width: 100%; height: 40px; padding: 0 12px; border: 1px solid #F5F5F5; border-radius: 5px; background: #F5F5F5; font-size: 14px;}
+.field_input::placeholder {color: #C8C8C8;}
+.field_input:focus {border-color: #1775F0; outline: none;}
+.field_input:focus-visible {outline: 2px solid #1775F0; outline-offset: 2px;}
+.field_input-area {height: auto; padding: 10px 12px; line-height: 1.5; resize: vertical;}
+
+/* 사진 올리기 */
+.drop {display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px dashed #DFDFDF; border-radius: 7px; background: #F5F5F5; color: #777777; font-size: 12px; cursor: pointer;}
+.drop:hover, .drop-over {border-color: #1775F0;}
+.drop:focus-within {outline: 2px solid #1775F0; outline-offset: 2px;}
+.drop_input {position: absolute; width: 1px; height: 1px; opacity: 0;}
+.drop_icon {flex: none;}
+.drop_strong {display: block; color: #000000; font-size: 14px; font-weight: 600;}
+.photo[hidden] {display: none;}
+.photo {display: flex; align-items: center; justify-content: space-between; gap: 8px;}
+.photo_name {overflow: hidden; color: #777777; font-size: 12px; white-space: nowrap; text-overflow: ellipsis;}
+
+/* 플레이 아이콘 선택 */
+.seg {display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 5px; background: #F5F5F5;}
+.seg_btn {height: 32px; border: 0; border-radius: 5px; background: transparent; color: #777777; font-size: 13px;}
+.seg_btn:hover {opacity: 0.7;}
+.seg_btn[aria-pressed="true"] {background: #FFFFFF; color: #1775F0; font-weight: 700;}
+
+/* 배경 색 */
+.swatch {display: flex; align-items: center; gap: 8px; flex-wrap: wrap;}
+.swatch_btn {width: 32px; height: 32px; padding: 0; border: 1px solid #DFDFDF; border-radius: 50%;}
+.swatch_btn[aria-pressed="true"] {box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #1775F0;}
+.swatch_btn-navy {background: #0F1B3D;}
+.swatch_btn-blue {background: #1775F0;}
+.swatch_btn-black {background: #141414;}
+.swatch_btn-light {background: #EEF2F8;}
+.swatch_custom {display: inline-flex; align-items: center; gap: 6px; color: #777777; font-size: 13px; cursor: pointer;}
+.swatch_color {width: 32px; height: 32px; padding: 0; border: 1px solid #DFDFDF; border-radius: 50%; background: none; cursor: pointer;}
+.swatch_color::-webkit-color-swatch-wrapper {padding: 0;}
+.swatch_color::-webkit-color-swatch {border: 0; border-radius: 50%;}
+.grad {display: flex; align-items: center; justify-content: space-between; gap: 8px;}
+.grad_switch {display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer;}
+.grad_check {width: 18px; height: 18px; margin: 0; accent-color: #1775F0; cursor: pointer;}
+.grad_end {display: inline-flex; align-items: center; gap: 8px; color: #777777; font-size: 13px;}
+.grad_end .swatch_color:disabled {opacity: 0.4; cursor: not-allowed;}
+.seg[hidden] {display: none;}
+.swatch_custom-active .swatch_color {box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #1775F0;}
+
+/* 알림 */
+.toast {position: fixed; left: 50%; bottom: 24px; z-index: 30; max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 999px; background: #000000; color: #FFFFFF; font-size: 13px; transform: translateX(-50%); transition: opacity 0.2s; pointer-events: none;}
+.toast:empty {opacity: 0;}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast {transition: none;}
+}

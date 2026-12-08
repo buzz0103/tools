@@ -30,8 +30,8 @@ body {min-height: 100vh; background: #F5F5F5; color: #000000; font-family: 'LINE
 .group:last-child {border-bottom: 0;}
 .group_title {display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700;}
 .group_step {display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #E8F1FE; color: #1775F0; font-size: 11px; font-weight: 700;}
-.stage {display: flex; flex-direction: column; gap: 8px; min-width: 0;}
-.stage_canvas {width: 100%; height: auto; max-height: calc(100vh - 120px); object-fit: contain; border-radius: 7px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.06);}
+.stage {display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0;}
+.stage_canvas {width: 100%; max-width: 800px; height: auto; border-radius: 7px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 16px rgba(0, 0, 0, 0.06);}
 .stage_note {color: #777777; font-size: 12px; text-align: center;}
 
 .field {display: flex; flex-direction: column; gap: 4px;}
@@ -72,6 +72,12 @@ body {min-height: 100vh; background: #F5F5F5; color: #000000; font-family: 'LINE
 .swatch_color {width: 32px; height: 32px; padding: 0; border: 1px solid #DFDFDF; border-radius: 50%; background: none; cursor: pointer;}
 .swatch_color::-webkit-color-swatch-wrapper {padding: 0;}
 .swatch_color::-webkit-color-swatch {border: 0; border-radius: 50%;}
+.ink {display: flex; align-items: center; gap: 8px; padding-top: 12px; border-top: 1px solid #EFEFEF;}
+.ink_label {flex: none; font-size: 13px; font-weight: 600;}
+.ink_seg {flex: 1; min-width: 0;}
+.ink .swatch_custom {flex: none;}
+.photo_bg[hidden] {display: none;}
+.photo_bg {align-self: flex-start;}
 .grad {display: flex; align-items: center; justify-content: space-between; gap: 8px;}
 .grad_switch {display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer;}
 .grad_check {width: 18px; height: 18px; margin: 0; accent-color: #1775F0; cursor: pointer;}

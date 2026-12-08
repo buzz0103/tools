@@ -27,6 +27,7 @@ const state = {
     photo: null,
     play: 'none',
     theme: THEMES.navy,
+    textColor: 'auto',
     gradient: false,
     gradientEnd: '#1775F0',
     gradientDir: 'diagonal',
@@ -56,6 +57,51 @@ function getLuminance(hex) {
 function buildCustomTheme(hex) {
     const isLight = getLuminance(hex) > 0.6;
     return { bg: hex, text: isLight ? '#111111' : '#FFFFFF', accent: isLight ? '#1775F0' : '#FFFFFF', accentText: isLight ? '#FFFFFF' : hex };
+}
+
+function toHex(r, g, b) {
+    return `#${[r, g, b].map((value) => Math.round(value).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+}
+
+// 사진 배경색 찾기: 위쪽 가장자리와 좌우 가장자리(위 70%) 픽셀을 모아 평균을 낸다
+// - 투명한 픽셀이 있으면(배경 지운 PNG) null
+// - 가장자리 색이 너무 제각각이면(복잡한 배경) { busy: true }
+function detectPhotoBackground(img) {
+    const sampleWidth = 80;
+    const sampleHeight = Math.max(1, Math.round(img.naturalHeight * (sampleWidth / img.naturalWidth)));
+    const sampler = document.createElement('canvas');
+    sampler.width = sampleWidth;
+    sampler.height = sampleHeight;
+    const samplerCtx = sampler.getContext('2d', { willReadFrequently: true });
+    samplerCtx.drawImage(img, 0, 0, sampleWidth, sampleHeight);
+    const data = samplerCtx.getImageData(0, 0, sampleWidth, sampleHeight).data;
+
+    const pixels = [];
+    const pick = (x, y) => {
+        const i = (y * sampleWidth + x) * 4;
+        pixels.push([data[i], data[i + 1], data[i + 2], data[i + 3]]);
+    };
+    for (let x = 0; x < sampleWidth; x += 1) {
+        pick(x, 0);
+        pick(x, 1);
+    }
+    const edgeBottom = Math.floor(sampleHeight * 0.7);
+    for (let y = 0; y < edgeBottom; y += 1) {
+        pick(0, y);
+        pick(1, y);
+        pick(sampleWidth - 1, y);
+        pick(sampleWidth - 2, y);
+    }
+
+    if (pixels.some((pixel) => pixel[3] < 250)) {
+        return null;
+    }
+    const avg = [0, 1, 2].map((c) => pixels.reduce((sum, pixel) => sum + pixel[c], 0) / pixels.length);
+    const spread = pixels.reduce((sum, pixel) => sum + Math.abs(pixel[0] - avg[0]) + Math.abs(pixel[1] - avg[1]) + Math.abs(pixel[2] - avg[2]), 0) / pixels.length;
+    if (spread > 45) {
+        return { busy: true };
+    }
+    return { hex: toHex(avg[0], avg[1], avg[2]) };
 }
 
 function setFont(ctx, weight, size) {
@@ -211,6 +257,8 @@ function renderThumbnail(canvas) {
     canvas.height = Math.round(BASE_HEIGHT * scale);
     const ctx = canvas.getContext('2d');
     const theme = state.theme;
+    // 글자색: 자동이면 배경 밝기에 맞춘 테마 색, 아니면 고른 색
+    const textColor = state.textColor === 'auto' ? theme.text : state.textColor;
     const s = (value) => value * scale;
 
     // 배경
@@ -265,7 +313,7 @@ function renderThumbnail(canvas) {
 
     // 타이틀
     setFont(ctx, 800, title.size);
-    ctx.fillStyle = theme.text;
+    ctx.fillStyle = textColor;
     title.lines.forEach((line) => {
         y += titleLineHeight;
         ctx.fillText(line, padX, y - titleLineHeight * 0.2);
@@ -284,7 +332,7 @@ function renderThumbnail(canvas) {
     // 강사명: 왼쪽 아래, 다른 글자와 같은 왼쪽 선에 맞춤
     if (state.teacher) {
         const baseY = canvas.height - s(72);
-        ctx.fillStyle = theme.text;
+        ctx.fillStyle = textColor;
         setFont(ctx, 700, s(34));
         ctx.fillText(truncateLine(ctx, state.teacher, textWidth), padX, baseY);
     }
@@ -329,6 +377,31 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const render = () => renderThumbnail(canvas);
+    const photoBgBtn = document.querySelector('[data-photo-bg]');
+    let photoBgColor = null;
+
+    // 글자색: 'auto' 또는 색 코드. 버튼 중 같은 값이 없으면 '직접'이 선택된 상태
+    const inkCustomWrap = document.querySelector('[data-ink-custom-wrap]');
+    const setTextColor = (value) => {
+        state.textColor = value;
+        let matched = false;
+        document.querySelectorAll('[data-ink]').forEach((btn) => {
+            const isMatch = btn.dataset.ink.toLowerCase() === value.toLowerCase();
+            matched = matched || isMatch;
+            btn.setAttribute('aria-pressed', String(isMatch));
+        });
+        inkCustomWrap.classList.toggle('swatch_custom-active', !matched);
+        render();
+    };
+
+    // '직접' 색으로 배경 지정 (색 고르기·사진 배경색 공통)
+    const applyCustomColor = (hex) => {
+        customColor.value = hex.toLowerCase();
+        state.theme = buildCustomTheme(hex);
+        document.querySelectorAll('[data-theme]').forEach((btn) => btn.setAttribute('aria-pressed', 'false'));
+        customColor.parentElement.classList.add('swatch_custom-active');
+        render();
+    };
 
     // 입력값 읽기
     document.querySelectorAll('[data-field]').forEach((el) => {
@@ -355,10 +428,10 @@ document.addEventListener('DOMContentLoaded', () => {
             render();
         }
         if (event.target.matches('[data-custom-color]')) {
-            state.theme = buildCustomTheme(event.target.value);
-            document.querySelectorAll('[data-theme]').forEach((btn) => btn.setAttribute('aria-pressed', 'false'));
-            customColor.parentElement.classList.add('swatch_custom-active');
-            render();
+            applyCustomColor(event.target.value);
+        }
+        if (event.target.matches('[data-ink-color]')) {
+            setTextColor(event.target.value);
         }
     });
 
@@ -384,6 +457,11 @@ document.addEventListener('DOMContentLoaded', () => {
             render();
             return;
         }
+        const inkBtn = event.target.closest('[data-ink]');
+        if (inkBtn) {
+            setTextColor(inkBtn.dataset.ink);
+            return;
+        }
         const dirBtn = event.target.closest('[data-dir]');
         if (dirBtn) {
             state.gradientDir = dirBtn.dataset.dir;
@@ -401,9 +479,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (event.target.closest('[data-photo-remove]')) {
             state.photo = null;
+            photoBgColor = null;
             photoInput.value = '';
             photoInfo.hidden = true;
+            photoBgBtn.hidden = true;
             render();
+            return;
+        }
+        if (event.target.closest('[data-photo-bg]') && photoBgColor) {
+            applyCustomColor(photoBgColor);
+            showToast(`사진 배경색 ${photoBgColor}을 배경에 넣었어요.`);
             return;
         }
         if (event.target.closest('[data-download]')) {
@@ -420,7 +505,20 @@ document.addEventListener('DOMContentLoaded', () => {
             state.photo = await loadImageFile(file);
             photoName.textContent = file.name || '붙여넣은 이미지';
             photoInfo.hidden = false;
-            render();
+
+            // 배경 있는 사진이면 그 배경색을 4번 배경에 자동으로 넣는다
+            const detected = detectPhotoBackground(state.photo);
+            photoBgColor = detected && detected.hex ? detected.hex : null;
+            photoBgBtn.hidden = !photoBgColor;
+            if (photoBgColor) {
+                applyCustomColor(photoBgColor);
+                showToast(`사진 배경색 ${photoBgColor}을 배경에 맞췄어요.`);
+            } else {
+                if (detected && detected.busy) {
+                    showToast('사진 배경이 여러 색이라 배경색은 그대로 뒀어요.');
+                }
+                render();
+            }
         } catch (error) {
             showToast(error.message);
         }

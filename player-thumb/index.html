@@ -50,7 +50,7 @@
                 <label class="field">
                     <span class="field_label">타이틀 <em class="field_hint">1~3줄, 엔터로 줄바꿈</em></span>
                     <textarea class="field_input field_input-area" data-field="title" rows="3" maxlength="80">강의 제목을 입력하세요
-두 줄까지 들어가요</textarea>
+세 줄까지 들어가요</textarea>
                 </label>
                 <label class="field">
                     <span class="field_label">소제목 <em class="field_hint">비워 두면 빠져요</em></span>
@@ -93,6 +93,19 @@
                     <button class="swatch_btn swatch_btn-light" type="button" data-theme="light" aria-pressed="false" aria-label="밝은 회색"></button>
                     <label class="swatch_custom">
                         <input class="swatch_color" type="color" value="#2D1B69" data-custom-color aria-label="직접 고르기">
+                        직접
+                    </label>
+                </div>
+                <button class="btn btn-small photo_bg" type="button" data-photo-bg hidden>사진 배경색으로 맞추기</button>
+                <div class="ink">
+                    <span class="ink_label">글자색</span>
+                    <div class="seg ink_seg" role="group" aria-label="글자색">
+                        <button class="seg_btn" type="button" data-ink="auto" aria-pressed="true">자동</button>
+                        <button class="seg_btn" type="button" data-ink="#FFFFFF" aria-pressed="false">흰색</button>
+                        <button class="seg_btn" type="button" data-ink="#111111" aria-pressed="false">검정</button>
+                    </div>
+                    <label class="swatch_custom" data-ink-custom-wrap>
+                        <input class="swatch_color" type="color" value="#1775F0" data-ink-color aria-label="글자색 직접 고르기">
                         직접
                     </label>
                 </div>

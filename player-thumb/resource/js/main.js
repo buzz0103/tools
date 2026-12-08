@@ -5,13 +5,29 @@ const BASE_WIDTH = 1280;
 const BASE_HEIGHT = 720;
 const FONT_FAMILY = 'Paperlogy';
 
-// 배경 테마: 배경색 · 글자색 · 브랜드 뱃지색
-const THEMES = {
-    navy: { bg: '#0F1B3D', text: '#FFFFFF', accent: '#1775F0' },
-    blue: { bg: '#1775F0', text: '#FFFFFF', accent: '#0B2A66' },
-    black: { bg: '#141414', text: '#FFFFFF', accent: '#1775F0' },
-    light: { bg: '#EEF2F8', text: '#111111', accent: '#1775F0' }
+// 후기 특강 × 모드(라이트·다크). 배경·글자색은 타입에 고정
+// bg: 배경 / text: 제목·소제목·강사명 / accent: 브랜드 뱃지 / accentText: 뱃지 글자
+const PRESETS = {
+    'review-light': { bg: '#EEF3FB', text: '#111111', accent: '#1775F0', accentText: '#FFFFFF' },
+    'review-dark': { bg: '#0F1B3D', text: '#FFFFFF', accent: '#1775F0', accentText: '#FFFFFF' }
 };
+
+// 시험 전 특강(Figma youtube-thumb-light1 / dark1): 배경과 상단 '시험 전 ⚡ 적중 특강' 마크는 고정
+// grad: 141.3도 배경 그라데이션 / fade: 아래쪽 어둡게 덮는 그라데이션
+const EXAM_PRESETS = {
+// meta: 타이틀 위 '브랜드 | 강사명' 글자색
+    light: { grad: ['#C0DCFF', '#FFFFFF'], rockBlend: 'source-over', haze: true, fade: ['rgba(5, 15, 27, 0)', '#3D6EAD'], meta: '#141414' },
+    dark: { grad: ['#1B2648', '#092430'], rockBlend: 'hard-light', haze: false, fade: ['rgba(0, 49, 114, 0)', '#003172'], meta: '#FFFFFF' }
+};
+
+const EXAM_IMAGES = {
+    rock: 'resource/images/exam/exam-bg-rock.jpg',
+    mask: 'resource/images/exam/exam-bg-mask.svg',
+    boltFront: 'resource/images/exam/bolt-front.svg',
+    boltBurn: 'resource/images/exam/bolt-burn.svg',
+    boltLight: 'resource/images/exam/bolt-light.svg'
+};
+const examAssets = {};
 
 const FORMATS = {
     png: { type: 'image/png', ext: 'png' },
@@ -26,83 +42,10 @@ const state = {
     teacher: '',
     photo: null,
     play: 'none',
-    theme: THEMES.navy,
-    textColor: 'auto',
-    gradient: false,
-    gradientEnd: '#1775F0',
-    gradientDir: 'diagonal',
+    type: 'review',
+    mode: 'dark',
     width: 1280
 };
-
-// 그라데이션 방향별 시작·끝 좌표
-function getGradientPoints(dir, w, h) {
-    if (dir === 'horizontal') {
-        return [0, 0, w, 0];
-    }
-    if (dir === 'vertical') {
-        return [0, 0, 0, h];
-    }
-    return [0, 0, w, h];
-}
-
-// 밝은 배경이면 어두운 글자를 쓰도록 밝기 계산
-function getLuminance(hex) {
-    const value = hex.replace('#', '');
-    const r = parseInt(value.slice(0, 2), 16);
-    const g = parseInt(value.slice(2, 4), 16);
-    const b = parseInt(value.slice(4, 6), 16);
-    return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-}
-
-function buildCustomTheme(hex) {
-    const isLight = getLuminance(hex) > 0.6;
-    return { bg: hex, text: isLight ? '#111111' : '#FFFFFF', accent: isLight ? '#1775F0' : '#FFFFFF', accentText: isLight ? '#FFFFFF' : hex };
-}
-
-function toHex(r, g, b) {
-    return `#${[r, g, b].map((value) => Math.round(value).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
-}
-
-// 사진 배경색 찾기: 위쪽 가장자리와 좌우 가장자리(위 70%) 픽셀을 모아 평균을 낸다
-// - 투명한 픽셀이 있으면(배경 지운 PNG) null
-// - 가장자리 색이 너무 제각각이면(복잡한 배경) { busy: true }
-function detectPhotoBackground(img) {
-    const sampleWidth = 80;
-    const sampleHeight = Math.max(1, Math.round(img.naturalHeight * (sampleWidth / img.naturalWidth)));
-    const sampler = document.createElement('canvas');
-    sampler.width = sampleWidth;
-    sampler.height = sampleHeight;
-    const samplerCtx = sampler.getContext('2d', { willReadFrequently: true });
-    samplerCtx.drawImage(img, 0, 0, sampleWidth, sampleHeight);
-    const data = samplerCtx.getImageData(0, 0, sampleWidth, sampleHeight).data;
-
-    const pixels = [];
-    const pick = (x, y) => {
-        const i = (y * sampleWidth + x) * 4;
-        pixels.push([data[i], data[i + 1], data[i + 2], data[i + 3]]);
-    };
-    for (let x = 0; x < sampleWidth; x += 1) {
-        pick(x, 0);
-        pick(x, 1);
-    }
-    const edgeBottom = Math.floor(sampleHeight * 0.7);
-    for (let y = 0; y < edgeBottom; y += 1) {
-        pick(0, y);
-        pick(1, y);
-        pick(sampleWidth - 1, y);
-        pick(sampleWidth - 2, y);
-    }
-
-    if (pixels.some((pixel) => pixel[3] < 250)) {
-        return null;
-    }
-    const avg = [0, 1, 2].map((c) => pixels.reduce((sum, pixel) => sum + pixel[c], 0) / pixels.length);
-    const spread = pixels.reduce((sum, pixel) => sum + Math.abs(pixel[0] - avg[0]) + Math.abs(pixel[1] - avg[1]) + Math.abs(pixel[2] - avg[2]), 0) / pixels.length;
-    if (spread > 45) {
-        return { busy: true };
-    }
-    return { hex: toHex(avg[0], avg[1], avg[2]) };
-}
 
 function setFont(ctx, weight, size) {
     ctx.font = `${weight} ${size}px ${FONT_FAMILY}, 'Pretendard', sans-serif`;
@@ -251,25 +194,218 @@ function drawPlay(ctx, scale, position) {
     ctx.fill();
 }
 
+function loadImage(src) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error(`${src}를 불러오지 못했어요.`));
+        img.src = src;
+    });
+}
+
+function loadExamAssets() {
+    return Promise.all(Object.entries(EXAM_IMAGES).map(([key, src]) => loadImage(src).then((img) => { examAssets[key] = img; })));
+}
+
+// CSS linear-gradient(각도, a 시작%, b 끝%)를 1280×720 캔버스 좌표로 옮긴다
+function createCssGradient(ctx, angle, from, to, startStop, endStop) {
+    const rad = angle * Math.PI / 180;
+    const dx = Math.sin(rad);
+    const dy = -Math.cos(rad);
+    const length = Math.abs(BASE_WIDTH * dx) + Math.abs(BASE_HEIGHT * dy);
+    const sx = BASE_WIDTH / 2 - dx * length / 2;
+    const sy = BASE_HEIGHT / 2 - dy * length / 2;
+    const gradient = ctx.createLinearGradient(sx + dx * length * startStop, sy + dy * length * startStop, sx + dx * length * endStop, sy + dy * length * endStop);
+    gradient.addColorStop(0, from);
+    gradient.addColorStop(1, to);
+    return gradient;
+}
+
+// 마스크(위는 보이고 아래로 사라짐)를 씌운 레이어를 따로 그려서 돌려준다
+function createMaskedLayer(canvas, scale, drawLayer) {
+    const layer = document.createElement('canvas');
+    layer.width = canvas.width;
+    layer.height = canvas.height;
+    const lctx = layer.getContext('2d');
+    lctx.setTransform(scale, 0, 0, scale, 0, 0);
+    drawLayer(lctx);
+    lctx.globalCompositeOperation = 'destination-in';
+    lctx.drawImage(examAssets.mask, 0, 0, BASE_WIDTH, BASE_HEIGHT);
+    return layer;
+}
+
+// 시험 전 특강 섬네일 (Figma 좌표 그대로, 1280×720 기준)
+function renderExamThumbnail(canvas, ctx, scale) {
+    const preset = EXAM_PRESETS[state.mode];
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    // 1. 배경 그라데이션
+    ctx.fillStyle = createCssGradient(ctx, 141.3052, preset.grad[0], preset.grad[1], 0.29373, 1.0453);
+    ctx.fillRect(0, 0, BASE_WIDTH, BASE_HEIGHT);
+
+    if (examAssets.rock) {
+        // 2. 바위 질감: 위쪽만 보이게 마스크, 다크는 hard-light로 섞는다
+        const rock = createMaskedLayer(canvas, scale, (lctx) => lctx.drawImage(examAssets.rock, -953, -200, 2249, 1265));
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.globalCompositeOperation = preset.rockBlend;
+        ctx.drawImage(rock, 0, 0);
+        ctx.restore();
+
+        // 3. 라이트: 하늘색 막을 60%로 한 번 더 덮는다
+        if (preset.haze) {
+            const haze = createMaskedLayer(canvas, scale, (lctx) => {
+                lctx.fillStyle = '#C0DCFF';
+                lctx.fillRect(0, 0, BASE_WIDTH, BASE_HEIGHT);
+            });
+            ctx.save();
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.globalAlpha = 0.6;
+            ctx.drawImage(haze, 0, 0);
+            ctx.restore();
+        }
+    }
+
+    // 4. 강사 사진: 오른쪽 위에 너비 610으로 붙이고, 아래로 넘치면 잘린다
+    if (state.photo) {
+        const w = 610;
+        const h = state.photo.naturalHeight * (w / state.photo.naturalWidth);
+        const y = h < BASE_HEIGHT ? BASE_HEIGHT - h : 0;
+        ctx.drawImage(state.photo, BASE_WIDTH - w, y, w, h);
+    }
+
+    // 5. 아래쪽 그라데이션 (사진 위까지 덮어 글자가 잘 보이게)
+    const fade = ctx.createLinearGradient(0, 311, 0, 720);
+    fade.addColorStop(0, preset.fade[0]);
+    fade.addColorStop(1, preset.fade[1]);
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, 311, BASE_WIDTH, 409);
+
+    // 6. 상단 마크: '시험 전 ⚡ 적중 특강' (고정)
+    drawExamBadge(ctx);
+
+    // 7. 타이틀: 마지막 줄 top 521, 줄 간격 137 / 첫 줄 노랑, 나머지 흰색 (한 줄이면 흰색)
+    const lines = state.title.split('\n').map((line) => line.trim()).filter(Boolean).slice(0, TITLE_MAX_LINES);
+    const maxWidth = BASE_WIDTH - 74 - 40;
+    let size = 116;
+    ctx.letterSpacing = `${-size * 0.02}px`;
+    setFont(ctx, 800, size);
+    const widest = Math.max(0, ...lines.map((line) => ctx.measureText(line).width));
+    if (widest > maxWidth) {
+        size = Math.max(64, Math.floor(size * maxWidth / widest));
+        ctx.letterSpacing = `${-size * 0.02}px`;
+        setFont(ctx, 800, size);
+    }
+    const lineGap = size * (137 / 116);
+    const ascent = ctx.measureText('가').fontBoundingBoxAscent || size * 0.9;
+    const lastTop = 521 + (116 - size) * 0.5;
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    ctx.save();
+    // 그림자 거리는 캔버스 변환을 받지 않아 직접 곱한다
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
+    ctx.shadowOffsetX = 12 * scale;
+    ctx.shadowOffsetY = 12 * scale;
+    lines.forEach((line, index) => {
+        const top = lastTop - (lines.length - 1 - index) * lineGap;
+        ctx.fillStyle = index === 0 && lines.length > 1 ? '#FFE962' : '#FFFFFF';
+        ctx.fillText(line, 74, top + ascent);
+    });
+    ctx.restore();
+
+    // 8. 타이틀 위 '브랜드 | 강사명' 줄: 타이틀 첫 줄 위 67px (2줄이면 Figma와 같은 top 317)
+    const firstTop = lastTop - Math.max(0, lines.length - 1) * lineGap;
+    drawExamMeta(ctx, preset.meta, firstTop - 67, maxWidth);
+    ctx.letterSpacing = '0px';
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    drawPlay(ctx, scale, state.play);
+}
+
+// 브랜드(Bold) · 세로 막대(4×18, 40%) · 강사명(Medium, 70%), 사이 간격 16 / 강사가 여러 명이면 띄어쓰기로 나눔
+function drawExamMeta(ctx, color, top, maxWidth) {
+    const teachers = state.teacher.split(/\s+/).filter(Boolean);
+    if (!state.brand && !teachers.length) {
+        return;
+    }
+    ctx.save();
+    ctx.letterSpacing = '-0.88px';
+    ctx.fillStyle = color;
+    ctx.textBaseline = 'middle';
+    const middle = top + 28;
+    let x = 74;
+    if (state.brand) {
+        setFont(ctx, 700, 44);
+        const brandText = truncateLine(ctx, state.brand, maxWidth);
+        ctx.fillText(brandText, x, middle + 2);
+        x += ctx.measureText(brandText).width + 16;
+    }
+    if (state.brand && teachers.length) {
+        ctx.globalAlpha = 0.4;
+        ctx.fillRect(x, middle - 9, 4, 18);
+        x += 4 + 16;
+    }
+    setFont(ctx, 500, 44);
+    ctx.globalAlpha = 0.7;
+    teachers.forEach((name) => {
+        ctx.fillText(name, x, middle + 2);
+        x += ctx.measureText(name).width + 16;
+    });
+    ctx.restore();
+}
+
+function drawExamBadge(ctx) {
+    const left = 72;
+    const top = 47.92;
+    const height = 93;
+    ctx.save();
+    ctx.letterSpacing = '-4.8px';
+    setFont(ctx, 700, 60);
+    const before = '시험 전';
+    const after = '적중 특강';
+    // Figma는 마지막 글자 뒤 자간(-4.8)을 빼지 않아 글자 폭을 4.8씩 넓게 잡는다
+    const beforeWidth = ctx.measureText(before).width + 4.8;
+    const afterWidth = ctx.measureText(after).width + 4.8;
+    const width = 32 + beforeWidth + 96 + afterWidth + 32;
+    ctx.fillStyle = '#042BAB';
+    drawRoundRect(ctx, left, top, width, height, 24);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(before, left + 32, top + height / 2 + 7);
+    ctx.fillText(after, left + 32 + beforeWidth + 96, top + height / 2 + 7);
+
+    // 입체 번개: 마크 가운데에서 왼쪽으로 25.5px, 위로 30px 튀어나옴 (101×145 영역)
+    if (examAssets.boltFront) {
+        const boltX = left + width / 2 - 25.5 - 101.376 / 2;
+        const boltY = top - 30;
+        ctx.beginPath();
+        ctx.rect(boltX, boltY, 101.376, 145.152);
+        ctx.clip();
+        ctx.drawImage(examAssets.boltFront, boltX + 1.14, boltY + 12.52, 92.894, 132.126);
+        ctx.globalCompositeOperation = 'color-burn';
+        ctx.drawImage(examAssets.boltBurn, boltX + 1.14, boltY + 12.52, 92.894, 132.126);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.drawImage(examAssets.boltLight, boltX + 1.08, boltY + 12.5, 81.887, 124.757);
+    }
+    ctx.restore();
+}
+
 function renderThumbnail(canvas) {
     const scale = state.width / BASE_WIDTH;
     canvas.width = state.width;
     canvas.height = Math.round(BASE_HEIGHT * scale);
     const ctx = canvas.getContext('2d');
-    const theme = state.theme;
-    // 글자색: 자동이면 배경 밝기에 맞춘 테마 색, 아니면 고른 색
-    const textColor = state.textColor === 'auto' ? theme.text : state.textColor;
+    if (state.type === 'exam') {
+        renderExamThumbnail(canvas, ctx, scale);
+        return;
+    }
+    const theme = PRESETS[`${state.type}-${state.mode}`];
+    const textColor = theme.text;
     const s = (value) => value * scale;
 
     // 배경
-    if (state.gradient) {
-        const grad = ctx.createLinearGradient(...getGradientPoints(state.gradientDir, canvas.width, canvas.height));
-        grad.addColorStop(0, theme.bg);
-        grad.addColorStop(1, state.gradientEnd);
-        ctx.fillStyle = grad;
-    } else {
-        ctx.fillStyle = theme.bg;
-    }
+    ctx.fillStyle = theme.bg;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     if (state.photo) {
@@ -304,7 +440,7 @@ function renderThumbnail(canvas) {
         ctx.fillStyle = theme.accent;
         drawRoundRect(ctx, padX, y, brandWidth, brandHeight, brandHeight / 2);
         ctx.fill();
-        ctx.fillStyle = theme.accentText || '#FFFFFF';
+        ctx.fillStyle = theme.accentText;
         ctx.textBaseline = 'middle';
         ctx.fillText(brandText, padX + s(24), y + brandHeight / 2 + s(2));
         ctx.textBaseline = 'alphabetic';
@@ -366,7 +502,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const dropEl = document.querySelector('[data-drop]');
     const photoInfo = document.querySelector('[data-photo-info]');
     const photoName = document.querySelector('[data-photo-name]');
-    const customColor = document.querySelector('[data-custom-color]');
     const downloadBtn = document.querySelector('[data-download]');
     let toastTimer = null;
 
@@ -377,30 +512,13 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const render = () => renderThumbnail(canvas);
-    const photoBgBtn = document.querySelector('[data-photo-bg]');
-    let photoBgColor = null;
 
-    // 글자색: 'auto' 또는 색 코드. 버튼 중 같은 값이 없으면 '직접'이 선택된 상태
-    const inkCustomWrap = document.querySelector('[data-ink-custom-wrap]');
-    const setTextColor = (value) => {
-        state.textColor = value;
-        let matched = false;
-        document.querySelectorAll('[data-ink]').forEach((btn) => {
-            const isMatch = btn.dataset.ink.toLowerCase() === value.toLowerCase();
-            matched = matched || isMatch;
-            btn.setAttribute('aria-pressed', String(isMatch));
-        });
-        inkCustomWrap.classList.toggle('swatch_custom-active', !matched);
-        render();
-    };
-
-    // '직접' 색으로 배경 지정 (색 고르기·사진 배경색 공통)
-    const applyCustomColor = (hex) => {
-        customColor.value = hex.toLowerCase();
-        state.theme = buildCustomTheme(hex);
-        document.querySelectorAll('[data-theme]').forEach((btn) => btn.setAttribute('aria-pressed', 'false'));
-        customColor.parentElement.classList.add('swatch_custom-active');
-        render();
+    // 시험 전 특강은 브랜드·소제목·강사명 없이 타이틀만 쓴다
+    const syncTypeFields = () => {
+        document.querySelectorAll('[data-review-only]').forEach((el) => { el.hidden = state.type === 'exam'; });
+        document.querySelector('[data-type-hint]').textContent = state.type === 'exam'
+            ? '배경·상단 마크 고정 · 소제목은 안 써요'
+            : '배경·글자색은 타입에 맞춰 고정';
     };
 
     // 입력값 읽기
@@ -423,27 +541,11 @@ document.addEventListener('DOMContentLoaded', () => {
             state[field] = value.trim();
             render();
         }
-        if (event.target.matches('[data-gradient-color]')) {
-            state.gradientEnd = event.target.value;
-            render();
-        }
-        if (event.target.matches('[data-custom-color]')) {
-            applyCustomColor(event.target.value);
-        }
-        if (event.target.matches('[data-ink-color]')) {
-            setTextColor(event.target.value);
-        }
     });
 
     document.addEventListener('change', (event) => {
         if (event.target.matches('[data-size]')) {
             state.width = Number(event.target.value);
-            render();
-        }
-        if (event.target.matches('[data-gradient]')) {
-            state.gradient = event.target.checked;
-            document.querySelector('[data-gradient-color]').disabled = !state.gradient;
-            document.querySelector('[data-gradient-dirs]').hidden = !state.gradient;
             render();
         }
     });
@@ -457,38 +559,21 @@ document.addEventListener('DOMContentLoaded', () => {
             render();
             return;
         }
-        const inkBtn = event.target.closest('[data-ink]');
-        if (inkBtn) {
-            setTextColor(inkBtn.dataset.ink);
-            return;
-        }
-        const dirBtn = event.target.closest('[data-dir]');
-        if (dirBtn) {
-            state.gradientDir = dirBtn.dataset.dir;
-            document.querySelectorAll('[data-dir]').forEach((btn) => btn.setAttribute('aria-pressed', String(btn === dirBtn)));
-            render();
-            return;
-        }
-        const themeBtn = event.target.closest('[data-theme]');
-        if (themeBtn) {
-            state.theme = THEMES[themeBtn.dataset.theme];
-            document.querySelectorAll('[data-theme]').forEach((btn) => btn.setAttribute('aria-pressed', String(btn === themeBtn)));
-            customColor.parentElement.classList.remove('swatch_custom-active');
+        // 특강 타입·모드: 같은 그룹 안에서 하나만 선택
+        const optionBtn = event.target.closest('[data-type], [data-mode]');
+        if (optionBtn) {
+            const key = optionBtn.hasAttribute('data-type') ? 'type' : 'mode';
+            state[key] = optionBtn.dataset[key];
+            document.querySelectorAll(`[data-${key}]`).forEach((btn) => btn.setAttribute('aria-pressed', String(btn === optionBtn)));
+            syncTypeFields();
             render();
             return;
         }
         if (event.target.closest('[data-photo-remove]')) {
             state.photo = null;
-            photoBgColor = null;
             photoInput.value = '';
             photoInfo.hidden = true;
-            photoBgBtn.hidden = true;
             render();
-            return;
-        }
-        if (event.target.closest('[data-photo-bg]') && photoBgColor) {
-            applyCustomColor(photoBgColor);
-            showToast(`사진 배경색 ${photoBgColor}을 배경에 넣었어요.`);
             return;
         }
         if (event.target.closest('[data-download]')) {
@@ -505,20 +590,7 @@ document.addEventListener('DOMContentLoaded', () => {
             state.photo = await loadImageFile(file);
             photoName.textContent = file.name || '붙여넣은 이미지';
             photoInfo.hidden = false;
-
-            // 배경 있는 사진이면 그 배경색을 4번 배경에 자동으로 넣는다
-            const detected = detectPhotoBackground(state.photo);
-            photoBgColor = detected && detected.hex ? detected.hex : null;
-            photoBgBtn.hidden = !photoBgColor;
-            if (photoBgColor) {
-                applyCustomColor(photoBgColor);
-                showToast(`사진 배경색 ${photoBgColor}을 배경에 맞췄어요.`);
-            } else {
-                if (detected && detected.busy) {
-                    showToast('사진 배경이 여러 색이라 배경색은 그대로 뒀어요.');
-                }
-                render();
-            }
+            render();
         } catch (error) {
             showToast(error.message);
         }
@@ -563,6 +635,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Paperlogy를 불러온 뒤 다시 그린다 (캔버스는 글꼴이 준비돼야 적용됨)
     render();
+    loadExamAssets().then(render).catch((error) => showToast(error.message));
     Promise.all([500, 700, 800].map((weight) => document.fonts.load(`${weight} 40px ${FONT_FAMILY}`, '가A')))
         .then((results) => {
             const loaded = results.every((fonts) => fonts.length > 0);

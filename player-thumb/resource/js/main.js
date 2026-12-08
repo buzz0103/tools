@@ -31,12 +31,12 @@ const BADGES = {
 // 타입 × 모드 = 4가지
 // grad: 141.3도 배경 그라데이션 / rock: 바위 질감 섞는 방식(없으면 생략) / haze: 하늘색 막 60%
 // layers: 배경 그림 [그림, x, y, w, h, 불투명도] / fade: 아래쪽 그라데이션 [시작, 끝, 겹치는 횟수]
-// meta: '브랜드 | 강사명' 글자색 / accent: 타이틀 첫 줄 색 / shadowBlur: 타이틀 그림자 번짐
+// meta: '브랜드 | 강사명' 글자색 / accent: 타이틀 첫 줄 색
 const PRESETS = {
-    'review-light': { grad: ['#FFE2E2', '#FFFFFF'], rock: '', haze: false, layers: [['orbitLight', -121, -22, 1522, 765, 0.3], ['layerLight', -782, -355, 2844, 1430, 1]], fade: ['rgba(255, 191, 194, 0)', '#FFBFC2', 4], meta: '#141414', accent: '#A22829', shadowBlur: 6 },
-    'review-dark': { grad: ['#1B2648', '#092430'], rock: 'hard-light', haze: false, layers: [['orbitDark', -121, -22, 1522, 765, 1]], fade: ['rgba(113, 3, 4, 0)', '#710304', 1], meta: '#FFFFFF', accent: '#FFE962', shadowBlur: 0 },
-    'exam-light': { grad: ['#C0DCFF', '#FFFFFF'], rock: 'source-over', haze: true, layers: [], fade: ['rgba(5, 15, 27, 0)', '#3D6EAD', 1], meta: '#141414', accent: '#FFE962', shadowBlur: 0 },
-    'exam-dark': { grad: ['#1B2648', '#092430'], rock: 'hard-light', haze: false, layers: [], fade: ['rgba(0, 49, 114, 0)', '#003172', 1], meta: '#FFFFFF', accent: '#FFE962', shadowBlur: 0 }
+    'review-light': { grad: ['#FFE2E2', '#FFFFFF'], rock: '', haze: false, layers: [['orbitLight', -121, -22, 1522, 765, 0.3], ['layerLight', -782, -355, 2844, 1430, 1]], fade: ['rgba(255, 191, 194, 0)', '#FFBFC2', 4], meta: '#141414', accent: '#A22829' },
+    'review-dark': { grad: ['#1B2648', '#092430'], rock: 'hard-light', haze: false, layers: [['orbitDark', -121, -22, 1522, 765, 1]], fade: ['rgba(113, 3, 4, 0)', '#710304', 1], meta: '#FFFFFF', accent: '#FFE962' },
+    'exam-light': { grad: ['#C0DCFF', '#FFFFFF'], rock: 'source-over', haze: true, layers: [], fade: ['rgba(5, 15, 27, 0)', '#3D6EAD', 1], meta: '#141414', accent: '#FFE962' },
+    'exam-dark': { grad: ['#1B2648', '#092430'], rock: 'hard-light', haze: false, layers: [], fade: ['rgba(0, 49, 114, 0)', '#003172', 1], meta: '#FFFFFF', accent: '#FFE962' }
 };
 
 const FORMATS = {
@@ -254,18 +254,12 @@ function renderThumbnail(canvas) {
     const lastTop = 521 + (116 - size) * 0.5;
     ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'left';
-    ctx.save();
-    // 그림자 거리·번짐은 캔버스 변환을 받지 않아 직접 곱한다
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
-    ctx.shadowOffsetX = 12 * scale;
-    ctx.shadowOffsetY = 12 * scale;
-    ctx.shadowBlur = preset.shadowBlur * scale;
+    // 타이틀 그림자는 쓰지 않는다 (Figma 시안의 12px 그림자는 뺌)
     lines.forEach((line, index) => {
         const top = lastTop - (lines.length - 1 - index) * lineGap;
         ctx.fillStyle = index === 0 && lines.length > 1 ? preset.accent : '#FFFFFF';
         ctx.fillText(line, 74, top + ascent);
     });
-    ctx.restore();
 
     // 6. 타이틀 위 '브랜드 | 강사명' 줄: 타이틀 첫 줄 위 67px (2줄이면 Figma와 같은 top 317)
     const firstTop = lastTop - Math.max(0, lines.length - 1) * lineGap;
